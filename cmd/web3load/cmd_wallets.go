@@ -10,6 +10,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/web3load/web3load/internal/chain/evm"
+	"github.com/web3load/web3load/internal/scenario"
 	"github.com/web3load/web3load/internal/wallet"
 )
 
@@ -35,12 +36,20 @@ func newWalletsCmd() *cobra.Command {
 
 func newWalletsGenerateCmd() *cobra.Command {
 	var count int
-	var out, password string
+	var out, password, chain string
 	c := &cobra.Command{
 		Use:   "generate",
 		Short: "Generate N wallets into a keystore file",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			ks, err := wallet.Generate(count)
+			generate := wallet.Generate
+			switch chain {
+			case scenario.ChainEVM:
+			case scenario.ChainSolana:
+				generate = wallet.GenerateSolana
+			default:
+				return fmt.Errorf("wallets generate: unsupported chain %q (use evm or solana)", chain)
+			}
+			ks, err := generate(count)
 			if err != nil {
 				return err
 			}
@@ -63,6 +72,7 @@ func newWalletsGenerateCmd() *cobra.Command {
 		},
 	}
 	c.Flags().IntVar(&count, "count", 10, "number of wallets to generate")
+	c.Flags().StringVar(&chain, "chain", scenario.ChainEVM, "wallet chain (evm or solana)")
 	c.Flags().StringVar(&out, "out", "wallets.json", "output keystore path")
 	c.Flags().StringVar(&password, "password", "", "encrypt the keystore with this password (prefer "+keystorePasswordEnvVar+" over this flag to avoid it landing in shell history)")
 	return c
@@ -79,6 +89,11 @@ func newWalletsFundCmd() *cobra.Command {
 			ks, err := wallet.LoadAny(walletsPath, resolvePassword(password))
 			if err != nil {
 				return err
+			}
+			for _, w := range ks.Wallets {
+				if w.SolanaAddress != "" {
+					return fmt.Errorf("wallets fund: use the Solana CLI to fund Solana test wallets")
+				}
 			}
 			amount, ok := new(big.Int).SetString(native, 10)
 			if !ok {

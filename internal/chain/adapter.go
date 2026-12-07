@@ -1,6 +1,4 @@
-// Package chain defines the boundary between the core engine and a specific
-// blockchain. Everything outside this package and its subpackages (evm, ...)
-// works only against the Adapter interface.
+// Package chain defines the adapter interface used by the EVM transaction engine.
 package chain
 
 import (
@@ -10,9 +8,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 )
 
-// TxRequest describes an unsigned transaction before chain-specific
-// encoding. See docs/adapters.md for the known EVM-shaped-types gap that a
-// non-EVM adapter (e.g. Solana) will need to resolve.
+// TxRequest describes an unsigned EVM transaction before encoding.
 type TxRequest struct {
 	From     common.Address
 	To       *common.Address // nil for contract creation; not used by any v0.1 action
@@ -35,8 +31,7 @@ type Receipt struct {
 	BlockNumber uint64
 }
 
-// Adapter is implemented once per blockchain. New chains plug in by adding
-// an implementation, never by changing this interface or its callers.
+// Adapter provides EVM RPC and transaction operations to the transaction engine.
 type Adapter interface {
 	ChainID(ctx context.Context) (*big.Int, error)
 	BalanceAt(ctx context.Context, addr common.Address) (*big.Int, error)

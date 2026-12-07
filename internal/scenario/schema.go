@@ -54,10 +54,17 @@ type Info struct {
 }
 
 type Target struct {
+	Chain       string `yaml:"chain,omitempty"`
 	RPCURL      string `yaml:"rpc_url"`
-	ChainID     int64  `yaml:"chain_id"`
+	ChainID     int64  `yaml:"chain_id,omitempty"`
+	GenesisHash string `yaml:"genesis_hash,omitempty"`
 	Environment string `yaml:"environment"` // local | testnet | private | production
 }
+
+const (
+	ChainEVM    = "evm"
+	ChainSolana = "solana"
+)
 
 type Load struct {
 	Type     string   `yaml:"type"` // constant | ramping | spike | stress | soak | arrival-rate

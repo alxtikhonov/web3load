@@ -1,0 +1,32 @@
+version: "0.1"
+target:
+  chain: solana
+  rpc_url: "http://127.0.0.1:8899"
+  genesis_hash: "11111111111111111111111111111111" # Replace with the validator's genesis hash.
+  environment: local
+
+scenario:
+  name: solana_native_transfer
+
+load:
+  type: constant
+  vus: 1
+  duration: 15s
+
+wallets:
+  count: 1
+
+variables:
+  receiver: "11111111111111111111111111111111" # Replace with the receiver's public address.
+
+steps:
+  - action: get_balance
+    save_as: balance_lamports
+  - action: transfer
+    to: "${receiver}"
+    amount: "1000000"
+    wait_for_confirmation: true
+  - think: 500ms
+
+safety:
+  max_spend_per_wallet_native: "1000000"

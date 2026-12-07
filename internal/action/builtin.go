@@ -39,6 +39,9 @@ func mustParseABI(js string) abi.ABI {
 type getBalance struct{}
 
 func (a *getBalance) Execute(ctx context.Context, deps Deps, step scenario.Step, state *VUState) (Result, error) {
+	if deps.Solana != nil {
+		return solanaBalance(ctx, deps, state)
+	}
 	bal, err := deps.Adapter.BalanceAt(ctx, state.Wallet.Address)
 	if err != nil {
 		return Result{}, fmt.Errorf("get_balance: %w", err)
@@ -51,6 +54,9 @@ func (a *getBalance) Execute(ctx context.Context, deps Deps, step scenario.Step,
 type transfer struct{}
 
 func (a *transfer) Execute(ctx context.Context, deps Deps, step scenario.Step, state *VUState) (Result, error) {
+	if deps.Solana != nil {
+		return solanaTransfer(ctx, deps, step, state)
+	}
 	amount, ok := new(big.Int).SetString(step.Amount, 10)
 	if !ok {
 		return Result{}, fmt.Errorf("transfer: invalid amount %q", step.Amount)

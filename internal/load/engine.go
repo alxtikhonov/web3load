@@ -234,7 +234,7 @@ func (e *Engine) runIteration(ctx context.Context, w wallet.Wallet) {
 		act, ok := action.Get(step.Action)
 		if !ok {
 			e.Metrics.RecordError("unknown_action")
-			slog.Error("load: unknown action", "action", step.Action, "wallet", w.Address.Hex())
+			slog.Error("load: unknown action", "action", step.Action, "wallet", w.PublicAddress())
 			return
 		}
 
@@ -246,13 +246,13 @@ func (e *Engine) runIteration(ctx context.Context, w wallet.Wallet) {
 			state.Saved[step.SaveAs] = res.Value
 		}
 		if err != nil {
-			slog.Warn("load: step failed", "action", step.Action, "wallet", w.Address.Hex(), "error", err)
+			slog.Warn("load: step failed", "action", step.Action, "wallet", w.PublicAddress(), "error", err)
 			return
 		}
 		if res.RevertReason != "" {
-			slog.Warn("load: transaction reverted", "action", step.Action, "wallet", w.Address.Hex(), "tx_hash", res.TxHash)
+			slog.Warn("load: transaction reverted", "action", step.Action, "wallet", w.PublicAddress(), "tx_hash", res.TxHash)
 		}
-		slog.Debug("load: step ok", "action", step.Action, "wallet", w.Address.Hex(), "tx_hash", res.TxHash)
+		slog.Debug("load: step ok", "action", step.Action, "wallet", w.PublicAddress(), "tx_hash", res.TxHash)
 	}
 }
 
@@ -273,7 +273,7 @@ func (e *Engine) executeWithRetry(ctx context.Context, act action.Action, step s
 	var res action.Result
 	var err error
 	for attempt := 0; attempt < maxAttempts; attempt++ {
-		spanCtx, span := telemetry.StartStep(ctx, step.Action, w.Address.Hex())
+		spanCtx, span := telemetry.StartStep(ctx, step.Action, w.PublicAddress())
 		res, err = act.Execute(spanCtx, e.Deps, step, state)
 		telemetry.RecordOutcome(span, res.TxHash, res.GasUsed, err)
 
@@ -282,7 +282,7 @@ func (e *Engine) executeWithRetry(ctx context.Context, act action.Action, step s
 		}
 
 		delay := baseDelay * time.Duration(int64(1)<<uint(attempt))
-		slog.Warn("load: step failed, retrying", "action", step.Action, "wallet", w.Address.Hex(),
+		slog.Warn("load: step failed, retrying", "action", step.Action, "wallet", w.PublicAddress(),
 			"attempt", attempt+1, "max_attempts", maxAttempts, "delay", delay, "error", err)
 		select {
 		case <-time.After(delay):

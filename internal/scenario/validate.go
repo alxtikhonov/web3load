@@ -2,7 +2,10 @@ package scenario
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
+
+	solanasdk "github.com/gagliardetto/solana-go"
 )
 
 // pluginActionPrefix marks a step action as resolved by an externally
@@ -51,8 +54,30 @@ func (s *Scenario) Validate() error {
 		if err := step.validate(i); err != nil {
 			return err
 		}
+		if s.Target.Chain == ChainSolana {
+			switch step.Action {
+			case "", "get_balance":
+			case "transfer":
+				amount, err := strconv.ParseUint(step.Amount, 10, 64)
+				if step.To == "" || err != nil || amount == 0 {
+					return fmt.Errorf("steps[%d]: Solana transfer requires to and a positive integer amount in lamports", i)
+				}
+			default:
+				return fmt.Errorf("steps[%d]: action %q is unavailable on Solana (use get_balance or transfer)", i, step.Action)
+			}
+		}
 	}
 
+	if s.Target.Chain == ChainSolana {
+		if s.Safety.MaxGasPriceGwei != 0 || len(s.Safety.AllowedChainIDs) > 0 {
+			return fmt.Errorf("safety: max_gas_price_gwei and allowed_chain_ids apply only to EVM targets")
+		}
+		if cap := s.Safety.MaxSpendPerWalletNative; cap != "" {
+			if _, err := strconv.ParseUint(cap, 10, 64); err != nil {
+				return fmt.Errorf("safety.max_spend_per_wallet_native must be an integer amount in lamports")
+			}
+		}
+	}
 	if _, reserved := s.Vars["private_key"]; reserved {
 		return fmt.Errorf("variables: \"private_key\" is not allowed; private keys must come from the wallet keystore, never from scenario variables")
 	}
@@ -64,8 +89,23 @@ func (t Target) validate() error {
 	if t.RPCURL == "" {
 		return fmt.Errorf("target.rpc_url is required")
 	}
-	if t.ChainID == 0 {
-		return fmt.Errorf("target.chain_id is required")
+	switch t.Chain {
+	case "", ChainEVM:
+		if t.ChainID == 0 {
+			return fmt.Errorf("target.chain_id is required")
+		}
+		if t.GenesisHash != "" {
+			return fmt.Errorf("target.genesis_hash applies only to Solana targets")
+		}
+	case ChainSolana:
+		if t.ChainID != 0 {
+			return fmt.Errorf("target.chain_id applies only to EVM targets")
+		}
+		if _, err := solanasdk.HashFromBase58(t.GenesisHash); err != nil {
+			return fmt.Errorf("target.genesis_hash must be a base58 Solana hash")
+		}
+	default:
+		return fmt.Errorf("target.chain: unknown value %q (use evm or solana)", t.Chain)
 	}
 	switch t.Environment {
 	case "local", "testnet", "private", "production":

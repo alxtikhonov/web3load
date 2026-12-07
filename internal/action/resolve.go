@@ -18,7 +18,7 @@ func resolve(raw string, state *VUState) string {
 	return varPattern.ReplaceAllStringFunc(raw, func(match string) string {
 		name := match[2 : len(match)-1]
 		if name == "wallet.address" {
-			return state.Wallet.Address.Hex()
+			return state.Wallet.PublicAddress()
 		}
 		if v, ok := state.Vars[name]; ok {
 			return v
