@@ -10,13 +10,10 @@ import (
 	"time"
 
 	"github.com/web3load/web3load/internal/action"
-	"github.com/web3load/web3load/internal/chain/evm"
 	"github.com/web3load/web3load/internal/load"
 	"github.com/web3load/web3load/internal/metrics"
 	"github.com/web3load/web3load/internal/report"
 	"github.com/web3load/web3load/internal/scenario"
-	"github.com/web3load/web3load/internal/txengine"
-	"github.com/web3load/web3load/internal/wallet"
 )
 
 type WorkerConfig struct {
@@ -51,15 +48,11 @@ func Run(ctx context.Context, cfg WorkerConfig) error {
 		return fmt.Errorf("worker: parse assigned scenario: %w", err)
 	}
 
-	adapter, err := evm.Dial(ctx, s.Target.RPCURL, s.Target.ChainID)
+	deps, closeChain, err := action.Connect(ctx, s, assignment.Wallets, false)
 	if err != nil {
 		return fmt.Errorf("worker: %w", err)
 	}
-
-	nonces := wallet.NewNonceManager(adapter)
-	engine := txengine.New(adapter, nonces)
-	engine.MaxGasPriceGwei = s.Safety.MaxGasPriceGwei
-	deps := action.Deps{Adapter: adapter, Engine: engine, Safety: s.Safety}
+	defer closeChain()
 
 	collector := metrics.New()
 	loadEngine := load.New(s, assignment.Wallets, deps, collector)

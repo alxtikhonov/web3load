@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/web3load/web3load/internal/chain"
+	"github.com/web3load/web3load/internal/chain/solana"
 	"github.com/web3load/web3load/internal/scenario"
 	"github.com/web3load/web3load/internal/txengine"
 	"github.com/web3load/web3load/internal/wallet"
@@ -38,6 +39,8 @@ type Result struct {
 type Deps struct {
 	Adapter chain.Adapter
 	Engine  *txengine.Engine
+	Solana  *solana.Adapter
+	DryRun  bool
 	Safety  scenario.Safety
 }
 

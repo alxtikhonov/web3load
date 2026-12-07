@@ -29,9 +29,9 @@ core change, no PR to this repo required at all.
 
 ## Adding a new chain
 
-Implement `chain.Adapter` (`internal/chain/adapter.go`) in a new
-`internal/chain/<name>` package. Nothing outside that package should need to
-change. See [docs/adapters.md](docs/adapters.md).
+Keep protocol-specific RPC and transaction handling in
+`internal/chain/<name>`. Register the target and its supported actions at
+the scenario and action boundaries. See [Chain adapters](docs/adapters.md).
 
 ## Pull requests
 

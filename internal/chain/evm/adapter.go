@@ -35,9 +35,11 @@ func Dial(ctx context.Context, rpcURL string, expectedChainID int64) (*Adapter, 
 	}
 	actual, err := client.ChainID(ctx)
 	if err != nil {
+		client.Close()
 		return nil, fmt.Errorf("evm: fetch chain id from %s: %w", rpcURL, err)
 	}
 	if expectedChainID != 0 && actual.Int64() != expectedChainID {
+		client.Close()
 		return nil, fmt.Errorf("evm: chain id mismatch: scenario expects %d, %s reports %s (refusing to run against the wrong chain)",
 			expectedChainID, rpcURL, actual.String())
 	}
@@ -47,6 +49,8 @@ func Dial(ctx context.Context, rpcURL string, expectedChainID int64) (*Adapter, 
 		signer:  types.LatestSignerForChainID(actual),
 	}, nil
 }
+
+func (a *Adapter) Close() { a.client.Close() }
 
 func (a *Adapter) ChainID(ctx context.Context) (*big.Int, error) {
 	return a.chainID, nil

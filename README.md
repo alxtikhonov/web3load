@@ -35,8 +35,8 @@ encrypted keystores, structured logs, OpenTelemetry tracing, a Grafana
 dashboard, HTML reports, fully-enforced dry-run/gas-price safety limits,
 distributed mode (controller/worker across multiple processes —
 [docs/distributed.md](docs/distributed.md)), and a subprocess plugin
-system ([docs/plugins.md](docs/plugins.md)). A Solana adapter was
-deliberately deferred to v1.0 rather than shipped unverified — see the
+system ([docs/plugins.md](docs/plugins.md)). The development branch adds
+[Solana balance reads and native SOL transfers](docs/solana.md). See the
 roadmap.
 
 ## Quickstart
@@ -147,7 +147,7 @@ Not yet: non-EVM chains. See the roadmap.
 | v0.1 | MVP: constant/ramping load, EVM, wallet+nonce management, core actions |
 | v0.2 | ✅ all six load models, encrypted keystores, retry policies, structured logs, OpenTelemetry tracing, Grafana dashboard |
 | v0.3 | ✅ HTML reports, full dry-run/gas-price enforcement, distributed mode, plugin system |
-| v1.0 | Generalize `chain.Adapter` off EVM-specific types, Solana adapter (verified against a real devnet/test-validator, not shipped speculatively), stable DSL/schema, adapter conformance suite, docs site |
+| v1.0 | Stable DSL/schema, broader Solana program coverage, adapter conformance suite, docs site |
 
 ## Security
 

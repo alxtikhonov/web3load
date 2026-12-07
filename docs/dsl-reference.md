@@ -43,6 +43,11 @@ Unknown top-level or step fields are a parse error (strict YAML decoding) —
 this is deliberate: it's also what stops an inline `private_key:` field from
 being silently accepted anywhere in a scenario.
 
+The default `target.chain` is `evm`. On Solana, set `target.chain: solana`
+and provide `target.genesis_hash` instead of `target.chain_id`. Solana
+supports `get_balance` and `transfer` with lamport amounts. See the
+[Solana workload guide](solana.md).
+
 ## Load models
 
 All six ship: `constant`, `ramping`, `spike`, `stress`, `soak`, and

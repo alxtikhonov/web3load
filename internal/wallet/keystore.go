@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/ethereum/go-ethereum/crypto"
+	solanasdk "github.com/gagliardetto/solana-go"
 )
 
 type Keystore struct {
@@ -16,21 +17,41 @@ type Keystore struct {
 // collisions as a sanity assertion, not because secp256k1 key generation is
 // expected to collide in practice.
 func Generate(count int) (*Keystore, error) {
+	return generate(count, func() (Wallet, error) {
+		key, err := crypto.GenerateKey()
+		if err != nil {
+			return Wallet{}, err
+		}
+		return fromECDSA(key), nil
+	})
+}
+
+func GenerateSolana(count int) (*Keystore, error) {
+	return generate(count, func() (Wallet, error) {
+		key, err := solanasdk.NewRandomPrivateKey()
+		if err != nil {
+			return Wallet{}, err
+		}
+		return Wallet{SolanaAddress: key.PublicKey().String(), PrivateKey: key.String()}, nil
+	})
+}
+
+func generate(count int, newWallet func() (Wallet, error)) (*Keystore, error) {
 	if count <= 0 {
 		return nil, fmt.Errorf("wallet: count must be positive, got %d", count)
 	}
 	ks := &Keystore{Wallets: make([]Wallet, 0, count)}
 	seen := make(map[string]struct{}, count)
 	for i := 0; i < count; i++ {
-		key, err := crypto.GenerateKey()
+		w, err := newWallet()
 		if err != nil {
 			return nil, fmt.Errorf("wallet: generate key %d: %w", i, err)
 		}
-		w := fromECDSA(key)
-		if _, dup := seen[w.Address.Hex()]; dup {
-			return nil, fmt.Errorf("wallet: duplicate address generated (should never happen): %s", w.Address.Hex())
+		address := w.PublicAddress()
+		if _, dup := seen[address]; dup {
+			return nil, fmt.Errorf("wallet: duplicate address generated (should never happen): %s", address)
 		}
-		seen[w.Address.Hex()] = struct{}{}
+		seen[address] = struct{}{}
 		ks.Wallets = append(ks.Wallets, w)
 	}
 	return ks, nil
