@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"math/big"
+	"net/http"
 	"strings"
 
 	"github.com/ethereum/go-ethereum"
@@ -14,6 +15,7 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/ethereum/go-ethereum/ethclient"
+	"github.com/ethereum/go-ethereum/rpc"
 
 	"github.com/web3load/web3load/internal/chain"
 )
@@ -29,10 +31,22 @@ type Adapter struct {
 // scenario accidentally running against the wrong network; pass 0 to skip
 // the check (used only by tooling that doesn't yet know the expected id).
 func Dial(ctx context.Context, rpcURL string, expectedChainID int64) (*Adapter, error) {
-	client, err := ethclient.DialContext(ctx, rpcURL)
+	// A load generator keeps many RPC calls in flight at once. Go's default
+	// http.Transport only keeps two idle connections per host, so every
+	// concurrent VU beyond that closes its connection after each request and
+	// redials on the next one. That adds a TCP handshake to the measured
+	// latency of nearly every RPC, and on Windows (a ~16k ephemeral port
+	// range) a long run can exhaust local ports and fail with connect errors
+	// that look like RPC failures. Size the idle pool for concurrent VUs
+	// instead, so each VU reuses its connection for the whole run.
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.MaxIdleConnsPerHost = 4096
+	transport.MaxIdleConns = 4096
+	rpcClient, err := rpc.DialOptions(ctx, rpcURL, rpc.WithHTTPClient(&http.Client{Transport: transport}))
 	if err != nil {
 		return nil, fmt.Errorf("evm: dial %s: %w", rpcURL, err)
 	}
+	client := ethclient.NewClient(rpcClient)
 	actual, err := client.ChainID(ctx)
 	if err != nil {
 		client.Close()
