@@ -278,4 +278,4 @@ assertion fails, after printing PASS/FAIL for each.
 
 ## Safety block
 
-See [docs/security.md](docs/security.md).
+See [Security model](security.md).

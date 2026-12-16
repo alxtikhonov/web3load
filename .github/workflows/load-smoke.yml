@@ -1,0 +1,77 @@
+name: load-smoke
+
+# End-to-end load-test integration example: build Web3Load and the
+# deterministic mock EVM RPC, start the mock locally, run the committed
+# scenario with its assertions acting as the pass/fail gate, and upload the
+# raw JSON, HTML report, and mock server log. See docs/ci-cd.md.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mock-load-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Build web3load and mock-rpc
+        run: |
+          go build -o bin/web3load ./cmd/web3load
+          go build -o bin/mock-rpc ./examples/mock-rpc
+
+      - name: Validate scenario
+        run: ./bin/web3load validate examples/mock_evm_transfer.yaml
+
+      - name: Start deterministic mock EVM RPC
+        run: |
+          ./bin/mock-rpc --addr 127.0.0.1:8545 --receipt-delay 0ms > mock-rpc.log 2>&1 &
+          echo $! > mock-rpc.pid
+          for i in $(seq 1 50); do
+            if curl -sf -X POST -H 'Content-Type: application/json' \
+              --data '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}' \
+              http://127.0.0.1:8545 | grep -q '0x7a69'; then
+              echo "mock-rpc is ready"
+              exit 0
+            fi
+            sleep 0.2
+          done
+          echo "mock-rpc did not become ready" >&2
+          cat mock-rpc.log >&2
+          exit 1
+
+      - name: Generate throwaway local wallets
+        run: ./bin/web3load wallets generate --count 16 --out bin/wallets.json
+
+      - name: Run load scenario (fails on assertion regression)
+        run: |
+          ./bin/web3load run examples/mock_evm_transfer.yaml \
+            --wallets bin/wallets.json \
+            --out examples/results/ci-results.json \
+            --html examples/results/ci-report.html \
+            --progress-interval 0s
+
+      - name: Stop mock RPC
+        if: always()
+        run: kill "$(cat mock-rpc.pid)" 2>/dev/null || true
+
+      - name: Upload load-test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web3load-mock-smoke
+          if-no-files-found: ignore
+          path: |
+            examples/results/ci-results.json
+            examples/results/ci-report.html
+            mock-rpc.log

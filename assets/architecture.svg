@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1010" viewBox="0 0 1600 1010" role="img" aria-labelledby="arch-title arch-desc">
+<title id="arch-title">Web3Load architecture</title>
+<desc id="arch-desc">Scenario and wallet inputs feed scenario parsing and action.Connect, then load.Engine runs virtual users through the action registry and txengine.Engine against EVM or Solana adapters and RPC endpoints. Results flow into metrics.Collector, reports, assertions, and optional Prometheus or OpenTelemetry exporters. Plugins and distributed controller/worker mode are optional extensions.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7cc4e8"/></marker><marker id="arrow-y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#f2c14e"/></marker></defs>
+<rect width="1600" height="1010" fill="#081827"/>
+<text x="52" y="54" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="700">Web3Load architecture</text>
+<text x="52" y="84" fill="#98b9d2" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14">Single Go binary &#183; one scenario drives virtual users, wallets, transactions, measurements and reports</text>
+<text x="60" y="120" fill="#6f90aa" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.4">1  ·  INPUTS AND CONTROL</text>
+<rect x="60" y="136" width="300" height="92" rx="10" fill="#0d2338" stroke="#7cc4e8" stroke-width="1.5"/>
+<rect x="60" y="136" width="5" height="92" rx="2.5" fill="#7cc4e8"/>
+<text x="82" y="166" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700">Scenario YAML</text>
+<text x="82" y="190" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">target, load, wallets, steps</text>
+<text x="82" y="209" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">variables, assertions, safety</text>
+<rect x="390" y="136" width="300" height="92" rx="10" fill="#0d2338" stroke="#7cc4e8" stroke-width="1.5"/>
+<rect x="390" y="136" width="5" height="92" rx="2.5" fill="#7cc4e8"/>
+<text x="412" y="166" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700">Wallet keystore</text>
+<text x="412" y="190" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">web3load wallets generate / fund</text>
+<text x="412" y="209" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">plaintext or scrypt + AES-256-GCM</text>
+<rect x="720" y="136" width="300" height="92" rx="10" fill="#0d2338" stroke="#7cc4e8" stroke-width="1.5"/>
+<rect x="720" y="136" width="5" height="92" rx="2.5" fill="#7cc4e8"/>
+<text x="742" y="166" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700">CLI — cmd/web3load</text>
+<text x="742" y="190" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">validate · run · report</text>
+<text x="742" y="209" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">wallets · controller run · worker</text>
+<rect x="1050" y="136" width="490" height="92" rx="10" fill="#0b1e31" stroke="#f2c14e" stroke-width="1.5"/>
+<rect x="1050" y="136" width="5" height="92" rx="2.5" fill="#f2c14e"/>
+<text x="1072" y="166" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700">Design invariants</text>
+<text x="1072" y="190" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">Strict YAML: unknown fields (inline private_key included) fail to parse</text>
+<text x="1072" y="209" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">Keys never in scenarios, logs or plugins; plugins see addresses only</text>
+<text x="60" y="262" fill="#6f90aa" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.4">2  ·  PARSE, CONNECT, GUARD</text>
+<rect x="60" y="278" width="640" height="84" rx="10" fill="#0d2338" stroke="#7cc4e8" stroke-width="1.5"/>
+<rect x="60" y="278" width="5" height="84" rx="2.5" fill="#7cc4e8"/>
+<text x="82" y="308" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700">scenario.ParseFile → typed Scenario</text>
+<text x="82" y="332" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">internal/scenario: strict YAML → Scenario{Target, Load, Wallets, Vars, Steps, Asserts, Safety}</text>
+<text x="82" y="351" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">validate: schema + required fields; no chain connection and no broadcast</text>
+<rect x="720" y="278" width="380" height="84" rx="10" fill="#0d2338" stroke="#7cc4e8" stroke-width="1.5"/>
+<rect x="720" y="278" width="5" height="84" rx="2.5" fill="#7cc4e8"/>
+<text x="742" y="308" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700">action.Connect + wallet.LoadAny</text>
+<text x="742" y="332" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">selects EVM or Solana adapter by target.chain</text>
+<text x="742" y="351" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">wires txengine.Engine, nonce manager and safety</text>
+<rect x="1130" y="278" width="410" height="84" rx="10" fill="#0b1e31" stroke="#f2c14e" stroke-width="1.5"/>
+<rect x="1130" y="278" width="5" height="84" rx="2.5" fill="#f2c14e"/>
+<text x="1152" y="308" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700">Safety guards (scenario.safety + flags)</text>
+<text x="1152" y="332" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">chain id check + allowed_chain_ids · production confirm prompt</text>
+<text x="1152" y="351" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">max_spend_per_wallet_native · max_gas_price_gwei clamp · --dry-run</text>
+<text x="60" y="416" fill="#6f90aa" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.4">3  ·  EXECUTION</text>
+<rect x="60" y="432" width="360" height="166" rx="10" fill="#0d2338" stroke="#7cc4e8" stroke-width="1.5"/>
+<rect x="60" y="432" width="5" height="166" rx="2.5" fill="#7cc4e8"/>
+<text x="82" y="462" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700">load.Engine</text>
+<text x="82" y="486" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">constant / soak: fixed VU count</text>
+<text x="82" y="505" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">ramping / spike / stress: stages</text>
+<text x="82" y="524" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">  (spike + stress resolve to stages)</text>
+<text x="82" y="543" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">arrival-rate: ticker + max_vus cap</text>
+<text x="82" y="562" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">one goroutine per VU, wallet per VU</text>
+<text x="82" y="581" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">repeats scenario steps until deadline</text>
+<rect x="470" y="432" width="300" height="166" rx="10" fill="#0d2338" stroke="#7cc4e8" stroke-width="1.5"/>
+<rect x="470" y="432" width="5" height="166" rx="2.5" fill="#7cc4e8"/>
+<text x="492" y="462" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700">action registry</text>
+<text x="492" y="486" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">get_balance · transfer</text>
+<text x="492" y="505" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">erc20_transfer · approve</text>
+<text x="492" y="524" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">contract_call: any ABI method</text>
+<text x="492" y="543" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">per-step retry only if nothing</text>
+<text x="492" y="562" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">  was broadcast (no double-send)</text>
+<text x="492" y="581" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">Type: action.Action</text>
+<rect x="820" y="432" width="360" height="166" rx="10" fill="#0d2338" stroke="#7cc4e8" stroke-width="1.5"/>
+<rect x="820" y="432" width="5" height="166" rx="2.5" fill="#7cc4e8"/>
+<text x="842" y="462" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700">txengine.Engine</text>
+<text x="842" y="486" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">NonceManager: per-wallet, resync</text>
+<text x="842" y="505" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">suggest fees, clamp if capped</text>
+<text x="842" y="524" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">estimate gas when no fixed limit</text>
+<text x="842" y="543" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">sign EIP-1559 dynamic-fee tx</text>
+<text x="842" y="562" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">send raw, then poll receipt</text>
+<text x="842" y="581" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">submit latency ≠ confirm latency</text>
+<rect x="1230" y="432" width="310" height="166" rx="10" fill="#0d2338" stroke="#7cc4e8" stroke-width="1.5"/>
+<rect x="1230" y="432" width="5" height="166" rx="2.5" fill="#7cc4e8"/>
+<text x="1252" y="462" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700">chain adapters</text>
+<text x="1252" y="486" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">EVM: go-ethereum ethclient</text>
+<text x="1252" y="505" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">  EIP-1559 signing, pooled HTTP</text>
+<text x="1252" y="524" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">Solana: solana-go</text>
+<text x="1252" y="543" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">  native SOL, memo, confirmation</text>
+<text x="1252" y="562" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">interface: chain.Adapter</text>
+<text x="1252" y="581" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">new chains plug in here</text>
+<text x="60" y="642" fill="#6f90aa" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.4">4  ·  CHAIN I/O, COLLECTION, EXTENSIONS</text>
+<rect x="60" y="658" width="360" height="118" rx="10" fill="#0b1e31" stroke="#f2c14e" stroke-width="1.5"/>
+<rect x="60" y="658" width="5" height="118" rx="2.5" fill="#f2c14e"/>
+<text x="82" y="688" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700">Design guarantees</text>
+<text x="82" y="712" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">nonce allocation is serialized per address</text>
+<text x="82" y="731" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">nonce errors trigger a resync</text>
+<text x="82" y="750" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">revert is reported, not retried</text>
+<text x="82" y="769" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">safety checks happen before broadcast</text>
+<rect x="470" y="658" width="300" height="118" rx="10" fill="#0b1e31" stroke="#7cc4e8" stroke-width="1.5"/>
+<rect x="470" y="658" width="5" height="118" rx="2.5" fill="#7cc4e8"/>
+<text x="492" y="688" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700">plugin subprocess (optional)</text>
+<text x="492" y="712" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">--plugin name=path</text>
+<text x="492" y="731" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">one JSON line in, one JSON line out</text>
+<text x="492" y="750" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">any language; no SDK</text>
+<text x="492" y="769" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">returns tx spec or result; host signs</text>
+<rect x="820" y="658" width="360" height="118" rx="10" fill="#0d2338" stroke="#7cc4e8" stroke-width="1.5"/>
+<rect x="820" y="658" width="5" height="118" rx="2.5" fill="#7cc4e8"/>
+<text x="842" y="688" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700">metrics.Collector</text>
+<text x="842" y="712" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">mutex-guarded in-memory samples</text>
+<text x="842" y="731" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">percentiles: p50 / p95 / p99</text>
+<text x="842" y="750" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">success, revert, nonce and RPC errors</text>
+<text x="842" y="769" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">Snapshot() → report.Result</text>
+<rect x="1230" y="658" width="310" height="118" rx="10" fill="#0d2338" stroke="#7cc4e8" stroke-width="1.5"/>
+<rect x="1230" y="658" width="5" height="118" rx="2.5" fill="#7cc4e8"/>
+<text x="1252" y="688" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700">RPC endpoints</text>
+<text x="1252" y="712" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">EVM JSON-RPC (Anvil, node, testnet)</text>
+<text x="1252" y="731" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">examples/mock-rpc: deterministic</text>
+<text x="1252" y="750" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">  local stand-in (docs/benchmarks.md)</text>
+<text x="1252" y="769" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">Solana RPC / solana-test-validator</text>
+<text x="820" y="822" fill="#6f90aa" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.4">5  ·  OUTPUTS, SCALE-OUT, REPRODUCIBILITY</text>
+<rect x="60" y="838" width="360" height="116" rx="10" fill="#0d2338" stroke="#7cc4e8" stroke-width="1.5"/>
+<rect x="60" y="838" width="5" height="116" rx="2.5" fill="#7cc4e8"/>
+<text x="82" y="868" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700">report + assertions</text>
+<text x="82" y="892" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">WriteConsole · WriteJSON · WriteHTML</text>
+<text x="82" y="911" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">EvaluateAssertions → PASS/FAIL lines</text>
+<text x="82" y="930" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">failed assertion → non-zero exit code</text>
+<text x="82" y="949" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">web3load report re-renders saved JSON</text>
+<rect x="470" y="838" width="300" height="116" rx="10" fill="#0b1e31" stroke="#7cc4e8" stroke-width="1.5"/>
+<rect x="470" y="838" width="5" height="116" rx="2.5" fill="#7cc4e8"/>
+<text x="492" y="868" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700">optional sinks</text>
+<text x="492" y="892" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">--metrics-addr :9090 → Prometheus</text>
+<text x="492" y="911" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">--otel-endpoint → OTLP/HTTP spans</text>
+<text x="492" y="930" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">structured logs and progress to stderr</text>
+<text x="492" y="949" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">Grafana dashboard in deploy/</text>
+<rect x="820" y="838" width="360" height="116" rx="10" fill="#0b1e31" stroke="#7cc4e8" stroke-width="1.5"/>
+<rect x="820" y="838" width="5" height="116" rx="2.5" fill="#7cc4e8"/>
+<text x="842" y="868" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700">distributed mode (optional)</text>
+<text x="842" y="892" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">controller run + N × worker</text>
+<text x="842" y="911" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">HTTP/JSON: /register, /metrics</text>
+<text x="842" y="930" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">disjoint wallet shards, scaled load</text>
+<text x="842" y="949" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">counts exact; latency = max p50/p95/p99</text>
+<rect x="1230" y="838" width="310" height="116" rx="10" fill="#0b1e31" stroke="#7cc4e8" stroke-width="1.5"/>
+<rect x="1230" y="838" width="5" height="116" rx="2.5" fill="#7cc4e8"/>
+<text x="1252" y="868" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700">tests + reproducible demo</text>
+<text x="1252" y="892" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">go test ./... -race</text>
+<text x="1252" y="911" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">examples/mock-rpc + mock_evm_transfer</text>
+<text x="1252" y="930" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">scripts/reproduce_mock_benchmarks.py</text>
+<text x="1252" y="949" fill="#c4d9ea" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5">CI: build, vet, tests, load smoke</text>
+<path d="M 210 228 L 210 278" fill="none" stroke="#7cc4e8" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M 210 362 L 210 432" fill="none" stroke="#7cc4e8" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M 870 228 L 870 278" fill="none" stroke="#7cc4e8" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M 910 362 L 910 432" fill="none" stroke="#7cc4e8" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M 690 196 L 738 196 L 738 278" fill="none" stroke="#7cc4e8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<path d="M 420 515 L 470 515" fill="none" stroke="#7cc4e8" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M 770 515 L 820 515" fill="none" stroke="#7cc4e8" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M 1180 515 L 1230 515" fill="none" stroke="#7cc4e8" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M 1385 598 L 1385 658" fill="none" stroke="#7cc4e8" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M 1000 598 L 1000 658" fill="none" stroke="#7cc4e8" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M 620 658 L 620 598" fill="none" stroke="#7cc4e8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<path d="M 1385 776 L 1385 838" fill="none" stroke="#7cc4e8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<path d="M 900 776 L 900 800 L 240 800 L 240 838" fill="none" stroke="#7cc4e8" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M 1000 776 L 1000 814 L 620 814 L 620 838" fill="none" stroke="#7cc4e8" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="730" y="794" text-anchor="middle" fill="#6f90aa" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11">Snapshot()</text>
+<text x="530" y="394" text-anchor="middle" fill="#6f90aa" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11">validated Scenario passed to run</text>
+</svg>
