@@ -1,0 +1,33 @@
+running "mock_evm_transfer" (EVM chain id 31337)...
+
+Web3 Load Test
+────────────────────────────
+
+Duration                      20.0 s
+Transactions                  95,863
+Throughput                 4,793 TPS
+
+Success rate                  99.98%
+
+RPC latency
+  p50                           0 ms
+  p95                           2 ms
+  p99                           4 ms
+
+Transaction latency
+  p50                           0 ms
+  p95                           2 ms
+  p99                           3 ms
+
+Gas
+  average                     21,000
+  p95                         21,000
+
+Reverted transactions              0
+Nonce errors                       0
+RPC errors                        16
+
+[PASS] transaction_success_rate > 99%
+[PASS] rpc_p95 < 500ms
+[PASS] confirmation_p95 < 5s
+[PASS] nonce_errors == 0

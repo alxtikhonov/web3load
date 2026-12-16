@@ -1,0 +1,2 @@
+2026/12/16 02:52:16 mock-rpc listening on http://127.0.0.1:8545 (chain id 31337, base fee 1000000000 wei, tip 1000000000 wei, receipt delay 0s)
+2026/12/16 02:52:16 mock-rpc is a deterministic development stand-in: it does not execute EVM bytecode and never produces reverted transactions

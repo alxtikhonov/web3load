@@ -1,0 +1,24 @@
+{
+  "scenario_name": "mock_evm_transfer",
+  "duration": 20001343000,
+  "total_transactions": 95863,
+  "throughput_tps": 4792.82816158895,
+  "success_rate": 99.98330951461982,
+  "rpc_latency": {
+    "p50": 782900,
+    "p95": 2354200,
+    "p99": 4124900
+  },
+  "transaction_latency": {
+    "p50": 701900,
+    "p95": 2058900,
+    "p99": 3727300
+  },
+  "gas": {
+    "average": 21000,
+    "p95": 21000
+  },
+  "reverted_transactions": 0,
+  "nonce_errors": 0,
+  "rpc_errors": 16
+}

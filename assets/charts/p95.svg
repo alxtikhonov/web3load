@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img" aria-label="p95 latency vs offered load">
+<title>p95 latency vs offered load</title>
+<desc>95th percentile latency — RPC submission vs confirmation Measured by Web3Load against examples/mock-rpc over loopback · deterministic mock EVM, not a real-chain benchmark · data: examples/results/sweep/</desc>
+<rect width="960" height="600" fill="#081827"/>
+<rect x="92" y="118" width="820" height="384" fill="#0b2033"/>
+<text x="48" y="54" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="27" font-weight="700">p95 latency vs offered load</text>
+<text x="48" y="84" fill="#9dbfd8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14">95th percentile latency — RPC submission vs confirmation</text>
+<text x="48" y="580" fill="#7396b0" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">Measured by Web3Load against examples/mock-rpc over loopback · deterministic mock EVM, not a real-chain benchmark · data: examples/results/sweep/</text>
+<line x1="92" y1="502.00" x2="912" y2="502.00" stroke="#1b3a55" stroke-width="1"/>
+<text x="80" y="506.00" text-anchor="end" fill="#9dbfd8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">0</text>
+<line x1="92" y1="425.20" x2="912" y2="425.20" stroke="#1b3a55" stroke-width="1"/>
+<text x="80" y="429.20" text-anchor="end" fill="#9dbfd8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">4</text>
+<line x1="92" y1="348.40" x2="912" y2="348.40" stroke="#1b3a55" stroke-width="1"/>
+<text x="80" y="352.40" text-anchor="end" fill="#9dbfd8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">8</text>
+<line x1="92" y1="271.60" x2="912" y2="271.60" stroke="#1b3a55" stroke-width="1"/>
+<text x="80" y="275.60" text-anchor="end" fill="#9dbfd8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">12</text>
+<line x1="92" y1="194.80" x2="912" y2="194.80" stroke="#1b3a55" stroke-width="1"/>
+<text x="80" y="198.80" text-anchor="end" fill="#9dbfd8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">16</text>
+<line x1="92" y1="118.00" x2="912" y2="118.00" stroke="#1b3a55" stroke-width="1"/>
+<text x="80" y="122.00" text-anchor="end" fill="#9dbfd8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">20</text>
+<line x1="128.00" y1="118" x2="128.00" y2="502" stroke="#1b3a55" stroke-width="1" stroke-dasharray="3 5"/>
+<text x="128.00" y="526" text-anchor="middle" fill="#9dbfd8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">1</text>
+<line x1="252.67" y1="118" x2="252.67" y2="502" stroke="#1b3a55" stroke-width="1" stroke-dasharray="3 5"/>
+<text x="252.67" y="526" text-anchor="middle" fill="#9dbfd8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">2</text>
+<line x1="377.33" y1="118" x2="377.33" y2="502" stroke="#1b3a55" stroke-width="1" stroke-dasharray="3 5"/>
+<text x="377.33" y="526" text-anchor="middle" fill="#9dbfd8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">4</text>
+<line x1="502.00" y1="118" x2="502.00" y2="502" stroke="#1b3a55" stroke-width="1" stroke-dasharray="3 5"/>
+<text x="502.00" y="526" text-anchor="middle" fill="#9dbfd8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">8</text>
+<line x1="626.67" y1="118" x2="626.67" y2="502" stroke="#1b3a55" stroke-width="1" stroke-dasharray="3 5"/>
+<text x="626.67" y="526" text-anchor="middle" fill="#9dbfd8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">16</text>
+<line x1="751.33" y1="118" x2="751.33" y2="502" stroke="#1b3a55" stroke-width="1" stroke-dasharray="3 5"/>
+<text x="751.33" y="526" text-anchor="middle" fill="#9dbfd8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">32</text>
+<line x1="876.00" y1="118" x2="876.00" y2="502" stroke="#1b3a55" stroke-width="1" stroke-dasharray="3 5"/>
+<text x="876.00" y="526" text-anchor="middle" fill="#9dbfd8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">64</text>
+<line x1="92" y1="118" x2="92" y2="502" stroke="#3d5d78" stroke-width="1.5"/>
+<line x1="92" y1="502" x2="912" y2="502" stroke="#3d5d78" stroke-width="1.5"/>
+<text x="502.0" y="550" text-anchor="middle" fill="#9dbfd8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">Offered load (virtual users, log₂-spaced ticks)</text>
+<text x="26" y="310.0" text-anchor="middle" fill="#9dbfd8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" transform="rotate(-90 26 310.0)">Latency (ms, lower is better)</text>
+<polyline points="128.00,487.10 252.67,481.36 377.33,473.00 502.00,467.77 626.67,418.92 751.33,353.42 876.00,311.09" fill="none" stroke="#7cc4e8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="128.00" cy="487.10" r="5" fill="#7cc4e8" stroke="#081827" stroke-width="2"/>
+<circle cx="252.67" cy="481.36" r="5" fill="#7cc4e8" stroke="#081827" stroke-width="2"/>
+<circle cx="377.33" cy="473.00" r="5" fill="#7cc4e8" stroke="#081827" stroke-width="2"/>
+<circle cx="502.00" cy="467.77" r="5" fill="#7cc4e8" stroke="#081827" stroke-width="2"/>
+<circle cx="626.67" cy="418.92" r="5" fill="#7cc4e8" stroke="#081827" stroke-width="2"/>
+<circle cx="751.33" cy="353.42" r="5" fill="#7cc4e8" stroke="#081827" stroke-width="2"/>
+<circle cx="876.00" cy="311.09" r="5" fill="#7cc4e8" stroke="#081827" stroke-width="2"/>
+<polyline points="128.00,489.85 252.67,486.93 377.33,478.35 502.00,470.75 626.67,424.59 751.33,363.28 876.00,320.76" fill="none" stroke="#f2c14e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="128.00" cy="489.85" r="5" fill="#f2c14e" stroke="#081827" stroke-width="2"/>
+<circle cx="252.67" cy="486.93" r="5" fill="#f2c14e" stroke="#081827" stroke-width="2"/>
+<circle cx="377.33" cy="478.35" r="5" fill="#f2c14e" stroke="#081827" stroke-width="2"/>
+<circle cx="502.00" cy="470.75" r="5" fill="#f2c14e" stroke="#081827" stroke-width="2"/>
+<circle cx="626.67" cy="424.59" r="5" fill="#f2c14e" stroke="#081827" stroke-width="2"/>
+<circle cx="751.33" cy="363.28" r="5" fill="#f2c14e" stroke="#081827" stroke-width="2"/>
+<circle cx="876.00" cy="320.76" r="5" fill="#f2c14e" stroke="#081827" stroke-width="2"/>
+<rect x="106" y="130" width="178" height="56" rx="6" fill="#081827" fill-opacity="0.82" stroke="#1b3a55" stroke-width="1"/>
+<line x1="118" y1="146" x2="140" y2="146" stroke="#7cc4e8" stroke-width="3" stroke-linecap="round"/>
+<circle cx="129" cy="146" r="4" fill="#7cc4e8"/>
+<text x="150" y="150" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">RPC submit (p95)</text>
+<line x1="118" y1="168" x2="140" y2="168" stroke="#f2c14e" stroke-width="3" stroke-linecap="round"/>
+<circle cx="129" cy="168" r="4" fill="#f2c14e"/>
+<text x="150" y="172" fill="#eef5fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">Confirmation (p95)</text>
+</svg>
