@@ -11,6 +11,7 @@ package load
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"sync"
@@ -240,6 +241,13 @@ func (e *Engine) runIteration(ctx context.Context, w wallet.Wallet) {
 
 		start := time.Now()
 		res, err := e.executeWithRetry(ctx, act, step, state, w)
+		if err != nil && ctx.Err() != nil && (errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)) {
+			// The run ended while this step was in flight. It never produced a
+			// result, so do not count the cancellation as an RPC error — that
+			// only lowered the success rate for short runs or slow confirmations.
+			slog.Debug("load: step cancelled by end of run", "action", step.Action, "wallet", w.PublicAddress())
+			return
+		}
 		e.Metrics.RecordStep(step.Action, res, err, time.Since(start))
 
 		if step.SaveAs != "" && res.Value != nil {

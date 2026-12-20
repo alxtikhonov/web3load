@@ -142,8 +142,9 @@ RPC errors                        16
 [PASS] nonce_errors == 0
 ```
 
-The 16 RPC errors are in-flight steps cancelled at the 20 s deadline (one per
-VU), not rejected transactions — see
+The 16 RPC errors in this sample are in-flight steps cancelled at the 20 s
+deadline, one per VU, not rejected transactions. This sample predates the fix
+that now leaves end-of-run cancellations out of the report — see
 [Interpreting results](docs/interpreting-results.md#success-rate-error-classes-and-the-end-of-run-tail).
 
 ![Web3Load HTML report for the sample run](assets/screenshots/sample-report.png)
@@ -444,10 +445,6 @@ equivalent.
 - **Benchmark scope:** committed performance numbers use a mock RPC on
   loopback; they do not model mempool, block production, reverts, or provider
   limits. Single 10 s sweep samples on a shared host vary run to run.
-- **End-of-run cancellation tail:** in-flight steps cancelled when the
-  scenario duration ends are counted as RPC errors and lower the success
-  rate. This is most visible with short runs or slow confirmation polling;
-  avoid `rpc_errors == 0` as a strict gate for confirmed flows.
 - **Distributed mode:** no transport encryption or authentication
   (assignment messages carry wallet keys), no worker auto-discovery, no
   shard reassignment if a worker dies, no distributed equivalent of

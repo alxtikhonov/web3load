@@ -15,6 +15,12 @@ directly from those files by
 > performance ranking of Ethereum, any L2, or any RPC provider, and they
 > should not be quoted as blockchain throughput.
 
+> **Recorded before the cancellation fix.** The runs below were recorded with
+> a pre-v1.0 engine that counted in-flight steps cancelled at the run's
+> deadline as `rpc_errors`; the success-rate figures and the 16 RPC errors
+> include that tail. Current builds exclude end-of-run cancellations (see
+> [Interpreting results](interpreting-results.md#success-rate-error-classes-and-the-end-of-run-tail)).
+
 ## Reproduce it
 
 Requirements: Go 1.22+ and Python 3.9+ (standard library only). Nothing

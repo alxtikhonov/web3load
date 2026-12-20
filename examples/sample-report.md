@@ -12,6 +12,12 @@ external RPC was used.
 > end-to-end; they are not a benchmark of any real blockchain or RPC
 > provider.
 
+> **Recorded before the cancellation fix.** This run predates the change that
+> leaves end-of-run cancellations out of the report: the 16 `rpc_errors` and
+> the 99.98% success rate include in-flight steps cancelled at the 20 s
+> deadline. Current builds do not count those steps in the totals (see
+> [Interpreting results](../docs/interpreting-results.md#success-rate-error-classes-and-the-end-of-run-tail)).
+
 ## What was run
 
 ```text
@@ -130,7 +136,7 @@ no external assets). Screenshot:
   accepted every transaction it received. This tail is why the scenario
   asserts a success-rate floor above 99% but does not assert
   `rpc_errors == 0`; see
-  [Interpreting results](../docs/interpreting-results.md#the-end-of-run-tail).
+  [Interpreting results](../docs/interpreting-results.md#success-rate-error-classes-and-the-end-of-run-tail).
 - **Gas.** Every native transfer reports 21,000 gas because both Web3Load
   and the mock use the intrinsic cost of a plain value transfer. Contract
   actions would report gas from receipts instead.

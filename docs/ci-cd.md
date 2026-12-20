@@ -141,10 +141,11 @@ artifacts.
 - **Derive numbers from a baseline**, not from hope. Record several runs on
   the runner class you will use, then set thresholds with headroom for
   shared-runner noise. See [Benchmarks](benchmarks.md).
-- **Do not gate on `rpc_errors == 0` for confirmed flows.** Steps in flight
-  when the scenario duration expires are cancelled and counted as RPC errors
-  (the sample run has 16, one per VU). Gate on a success-rate floor and on
-  non-cancellation errors instead; see
+- **End-of-run cancellations are not errors.** Steps still in flight when
+  the scenario duration expires are abandoned and left out of the totals, so
+  they no longer lower `success_rate` or appear in `rpc_errors` (the historical
+  sample predates this fix and shows 16). `rpc_errors == 0` is now meaningful
+  for confirmed flows; keep a success-rate floor as well; see
   [Interpreting results](interpreting-results.md#success-rate-error-classes-and-the-end-of-run-tail).
 - **Keep scenario durations CI-friendly.** The demo runs for 20 s; the VU
   sweep (about 80 s) belongs in a scheduled benchmark job or manual run, not

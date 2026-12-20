@@ -44,15 +44,15 @@ assertion section, because assertion outcomes are not stored in
 |---|---|
 | `scenario_name` | `scenario.name` from the YAML |
 | `duration` | Wall-clock time since the collector was created, **in nanoseconds** (`time.Duration` JSON encoding). The console rounds to the nearest unit. |
-| `total_transactions` | Every recorded step outcome: successful steps + reverted steps + all errors. A step is one executed action, including read-only actions such as `get_balance`; `think` pauses are not steps. |
-| `throughput_tps` | `total_transactions / duration.Seconds()`. Failed and cancelled steps count as attempts; it is not "confirmed transactions per second". |
+| `total_transactions` | Every recorded step outcome: successful steps + reverted steps + all errors. A step is one executed action, including read-only actions such as `get_balance`; `think` pauses are not steps. Steps cancelled by the end of the run are not recorded. |
+| `throughput_tps` | `total_transactions / duration.Seconds()`. Failed steps count as attempts; cancelled-at-shutdown steps do not; it is not "confirmed transactions per second". |
 | `success_rate` | `successful_steps / total_transactions * 100`. Reverted transactions and errors count against it. |
 | `rpc_latency` | Percentiles of **submission** latency: from just before `eth_sendRawTransaction` (or the submit call) until the RPC responds. Read-only actions and failures before submission contribute no sample. |
 | `transaction_latency` | Percentiles of **confirmation** latency: from the start of receipt polling after a successful submission until a receipt is returned. Only present with `wait_for_confirmation: true`. |
 | `gas.average`, `gas.p95` | Mean and p95 of gas used reported by receipts of confirmed transactions. Unconfirmed or reverted-before-receipt steps contribute nothing. |
 | `reverted_transactions` | Steps whose transaction was mined with receipt status `0` (revert). |
 | `nonce_errors` | Errors whose message contains `nonce too low` or `nonce too high`. |
-| `rpc_errors` | All other errors: RPC transport failures, fee/gas estimation errors, signing errors, and context cancellation/deadline errors. |
+| `rpc_errors` | All other errors: RPC transport failures, fee/gas estimation errors, signing errors, and context deadline errors that happen while the run is still active. A step cancelled by the end of the run is not recorded at all. |
 
 Latency percentiles are computed by sorting the samples and taking the
 element at index `floor(len(samples) * p / 100)` (clamped to the last
@@ -79,38 +79,30 @@ user-visible question.
 
 ## Success rate, error classes, and the end-of-run tail
 
-At the end of every run the load engine cancels the run context, which
-cancels HTTP requests that are still in flight. Each cancelled step is
-recorded as an error — typically `context deadline exceeded` — and lands in
-`rpc_errors`, lowering `success_rate`. This is expected shutdown behavior,
-not a node fault. In the 20 s sample, all 16 VUs were inside a step at the
-deadline, so 16 of 95,879 attempts failed: 99.9833% success.
+At the end of every run the load engine cancels the run context, which also
+cancels HTTP requests that are still in flight. A step interrupted this way
+never produced a result: it is not added to `total_transactions`,
+`success_rate` or `rpc_errors`, and its partial latency samples are dropped.
+The totals therefore describe completed steps only, even for short runs or
+slow confirmation polling. Steps completed before the deadline keep their
+result; real transport or RPC errors are still counted.
 
-How much this distorts a result depends on how many attempts complete:
-
-- Fast iterations, long runs, and many VUs per wallet make the tail small
-  (the sample's 16 / 95,879 ≈ 0.02%).
-- Slow confirmed iterations, short runs, or `--receipt-delay`/block times
-  around or above 500 ms make each VU spend most of its time inside a step.
-  With 16 VUs and 20 s at roughly two iterations per second each, 16
-  cancelled in-flight steps are ~2.5% of attempts — enough to fail a strict
-  `transaction_success_rate > 99%` assertion.
+This changed after the 20 s sample below was recorded: that run, made with an
+older engine, counted 16 deadline cancellations (one per VU) as `rpc_errors`
+— 16 of 95,879 attempts, 99.9833% success. Current builds leave those
+cancellations out of the totals. The raw JSON/HTML under `examples/results/`
+are kept as that historical sample.
 
 Practical guidance:
 
 - Prefer a success-rate floor (`transaction_success_rate > 99%`) plus
-  targeted buckets (`nonce_errors == 0`, `reverted_transactions < N`) over
-  `rpc_errors == 0` when steps wait for confirmation.
-- Investigate any RPC errors whose stderr message is not
-  `context deadline exceeded` (or `context canceled`). Those are genuine
-  transport or RPC failures.
-- Keep `--log-level warn` (the default level logs warnings) and inspect
-  stderr when a run fails assertions.
-
-In the sample's stderr,
-[`examples/results/mock-transfer-sample.stderr.log`](../examples/results/mock-transfer-sample.stderr.log),
-all 16 warnings are deadline cancellations during `suggest fees` or
-`submit`; the mock rejected nothing.
+  targeted buckets (`nonce_errors == 0`, `reverted_transactions < N`); with
+  cancellations excluded, `rpc_errors == 0` is a fair gate for confirmed flows.
+- If a step is still in flight at the deadline, its cancellation is logged at
+  debug level only. In the historical sample's stderr,
+  [`examples/results/mock-transfer-sample.stderr.log`](../examples/results/mock-transfer-sample.stderr.log),
+  all 16 warnings are deadline cancellations during `suggest fees` or
+  `submit`; the mock rejected nothing.
 
 ## Reading the sample, line by line
 

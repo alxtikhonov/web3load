@@ -79,11 +79,12 @@ external processes.
 VUs are assigned wallets round-robin from the keystore. Each VU executes
 every step in order; a step error ends that iteration (the VU restarts from
 the first step on its next iteration). When the run's context deadline
-fires, in-flight HTTP calls are cancelled; those steps are recorded as
-errors (`context deadline exceeded`) and classified into `rpc_errors` by
-the collector. This affects the final measured success rate mostly for
-short runs or slow confirmation polling; see
-[Interpreting results](interpreting-results.md#the-end-of-run-tail).
+fires, in-flight HTTP calls are cancelled; those steps never produced a
+result, so the engine leaves them out of the totals (successes, errors and
+latency samples alike) instead of counting the cancellation as an RPC error.
+Earlier versions did record them in `rpc_errors`, which lowered the success
+rate mostly for short runs or slow confirmation polling; see
+[Interpreting results](interpreting-results.md#success-rate-error-classes-and-the-end-of-run-tail).
 
 `retry` on a step re-runs it only when the failure left no `tx_hash` — a
 failure before or during submission rejection. A transaction that reached
