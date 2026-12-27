@@ -27,6 +27,14 @@ func resolvePassword(flagValue string) string {
 	return os.Getenv(keystorePasswordEnvVar)
 }
 
+func parseNativeAmount(text string) (*big.Int, error) {
+	amount, ok := new(big.Int).SetString(text, 10)
+	if !ok || amount.Sign() <= 0 {
+		return nil, fmt.Errorf("--native must be a positive integer amount in wei, got %q", text)
+	}
+	return amount, nil
+}
+
 func newWalletsCmd() *cobra.Command {
 	cmd := &cobra.Command{Use: "wallets", Short: "Generate and fund test wallets"}
 	cmd.AddCommand(newWalletsGenerateCmd())
@@ -95,9 +103,9 @@ func newWalletsFundCmd() *cobra.Command {
 					return fmt.Errorf("wallets fund: use the Solana CLI to fund Solana test wallets")
 				}
 			}
-			amount, ok := new(big.Int).SetString(native, 10)
-			if !ok {
-				return fmt.Errorf("--native must be an integer amount in wei, got %q", native)
+			amount, err := parseNativeAmount(native)
+			if err != nil {
+				return err
 			}
 
 			ctx := cmd.Context()
